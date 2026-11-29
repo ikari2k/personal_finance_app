@@ -1421,3 +1421,24 @@ def test_default_person_picture_is_marked_for_theming(client):
     _set_kind(client, "Jan", "person")
 
     assert "payee-logo payee-logo-person" in client.get("/payees").text
+
+
+def test_bulk_set_type(client):
+    _seed(
+        _txn("1", "A", payee="Jan", amount="-1"),
+        _txn("2", "B", payee="Anna", amount="-1"),
+        _txn("3", "C", payee="Lidl", amount="-1"),
+    )
+
+    done = client.post(
+        "/payees/kind", data={"names": ["Jan", "Anna", "Ghost"], "kind": "person"}
+    )
+
+    assert _toast(done) == "2 payees set to person"
+    book = read_payee_book()
+    assert sorted(book.people) == ["Anna", "Jan"] and book.companies == []
+    client.post("/payees/kind", data={"names": ["Jan"], "kind": "none"})
+    assert read_payee_book().people == ["Anna"]
+    bad = client.post("/payees/kind", data={"names": ["Jan"], "kind": "robot"})
+    assert _toast(bad) == "Pick a valid type."
+    assert "payee-typebar" in client.get("/payees").text

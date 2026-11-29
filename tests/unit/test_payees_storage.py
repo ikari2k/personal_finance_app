@@ -96,9 +96,14 @@ def test_people_round_trip(tmp_path):
     from app.storage.payees import read_payee_book, write_payee_book
 
     path = tmp_path / "payee_aliases.toml"
-    book = PayeeBook(people=["Jan Kowalski"], companies=["Lidl"], others=["Club"])
+    book = PayeeBook(
+        people=["Jan Kowalski"],
+        companies=["Lidl"],
+        governments=["ZUS"],
+        others=["Club"],
+    )
     write_payee_book(book, path)
 
     book = read_payee_book(path)
     assert book.people == ["Jan Kowalski"] and book.companies == ["Lidl"]
-    assert book.others == ["Club"]
+    assert book.governments == ["ZUS"] and book.others == ["Club"]

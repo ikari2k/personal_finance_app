@@ -586,8 +586,9 @@
 })();
 
 /*
- * Merge bar on the Payees page (`.payee-check`, `#payee-mergebar`): appears once
- * two or more payees are ticked, and pre-fills the target name with the most
+ * Bulk bars on the Payees page (`.payee-check`): `#payee-typebar` (set the type)
+ * appears once one payee is ticked, `#payee-mergebar` once
+ * two or more are ticked, and pre-fills the target name with the most
  * used of them (until the user types one). Delegated on `document`: htmx
  * replaces the list on every search and sort.
  */
@@ -598,6 +599,12 @@
     var bar = document.getElementById("payee-mergebar");
     if (!bar) return;
     var checked = Array.prototype.slice.call(document.querySelectorAll(".payee-check:checked"));
+    var typeBar = document.getElementById("payee-typebar");
+    if (typeBar) {
+      typeBar.hidden = checked.length < 1;
+      document.getElementById("payee-type-count").textContent =
+        "Set " + checked.length + " payee" + (checked.length === 1 ? "" : "s");
+    }
     bar.hidden = checked.length < 2;
     if (checked.length < 2) return;
     document.getElementById("payee-merge-count").textContent = "Merge " + checked.length + " payees";

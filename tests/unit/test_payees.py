@@ -924,3 +924,14 @@ def test_other_type_and_merge_priority():
 
     keeps = retarget_kind(set_kind(book, "Shops", "other"), ["Lidl"], "Shops")
     assert payee_kind(keeps, "Shops") == "other"
+
+
+def test_government_type_ranks_between_company_and_other():
+    from app.models.payee import PayeeBook
+    from app.services.payees import payee_kind, retarget_kind, set_kind
+
+    book = set_kind(set_kind(PayeeBook(), "ZUS", "government"), "Club", "other")
+    assert payee_kind(book, "zus") == "government" and book.governments == ["ZUS"]
+
+    merged = retarget_kind(book, ["ZUS", "Club"], "Public")
+    assert payee_kind(merged, "Public") == "government" and merged.others == []

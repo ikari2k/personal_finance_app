@@ -102,7 +102,8 @@ DIR_COOKIE = "payee_dir"
 QUERY_COOKIE = "payee_q"  # URL-encoded: the search text is free text
 LOGO_COOKIE = "payee_logo"
 KIND_COOKIE = "payee_kind"
-KINDS = ("person", "company", "other", "none")  # list filter on the payee's type
+# List filter on the payee's type ("none" = untyped).
+KINDS = ("person", "company", "government", "other", "none")
 SORT_COOKIE_MAX_AGE = 60 * 60 * 24 * 365  # 1 year
 _DEFAULT_DIR = {
     "name": "asc",
@@ -891,3 +892,31 @@ def logo_mark_none(
     write_payee_book(set_no_logo(read_payee_book(), name, on))
     message = f"{name} has no logo" if on else f"{name} needs a logo again"
     return _render_content(request, oob=True, headers=toast(message, close_dialog=True))
+
+
+@router.post("/kind", response_class=HTMLResponse)
+def set_kinds(
+    request: Request, names: list[str] = Form(default=[]), kind: str = Form("none")
+) -> HTMLResponse:
+    """Give every ticked payee the same type (``none`` clears it).
+
+    Display only, like the single edit; names no transaction uses are skipped.
+    """
+    chosen = "" if kind == "none" else kind
+    if chosen not in KIND_CHOICES:
+        return _render_content(request, oob=True, headers=toast("Pick a valid type."))
+    used = {t.payee for t in read_ledger()}
+    targets = [n for n in dict.fromkeys(names) if n in used]
+    if not targets:
+        return _render_content(request, oob=True, headers=toast("Tick a payee first."))
+    book = read_payee_book()
+    for name in targets:
+        book = set_kind(book, name, chosen)
+    write_payee_book(book)
+    label = chosen or "no type"
+    count = len(targets)
+    return _render_content(
+        request,
+        oob=True,
+        headers=toast(f"{count} payee{'' if count == 1 else 's'} set to {label}"),
+    )

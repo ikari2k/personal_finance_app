@@ -35,8 +35,8 @@ class PayeeBook(BaseModel):
     having no logo at all, so the list can tell "still to add" from "never".
     ``people`` holds payee names marked as a person (display-only: an icon and
     a list filter, never a rule or a ledger change); ``companies`` likewise for
-    payees marked as a company and ``others`` for any other type. A payee in
-    none of the lists has no type.
+    payees marked as a company, ``governments`` for public bodies and ``others``
+    for any other type. A payee in none of the lists has no type.
     """
 
     rules: list[PayeeRule] = []
@@ -45,4 +45,5 @@ class PayeeBook(BaseModel):
     no_logo: list[str] = []
     people: list[str] = []
     companies: list[str] = []
+    governments: list[str] = []
     others: list[str] = []

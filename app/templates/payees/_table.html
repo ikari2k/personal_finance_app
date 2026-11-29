@@ -60,6 +60,19 @@
         </tbody>
       </table>
     </div>
+    <div class="payee-mergebar" id="payee-typebar" hidden>
+      <strong id="payee-type-count"></strong>
+      <label for="payee-type-pick" class="muted">type</label>
+      <select id="payee-type-pick" name="kind" aria-label="Type for the ticked payees">
+        <option value="none">None</option>
+        <option value="company">Company</option>
+        <option value="person">Person</option>
+        <option value="government">Government</option>
+        <option value="other">Other</option>
+      </select>
+      <button type="button" hx-post="/payees/kind" hx-include="#payee-merge-form"
+              hx-target="#payees-content" hx-swap="none">Set type</button>
+    </div>
     <div class="payee-mergebar" id="payee-mergebar" hidden>
       <strong id="payee-merge-count"></strong>
       <label for="payee-merge-name" class="muted">into</label>
@@ -68,7 +81,7 @@
     </div>
   </form>
 {% elif q or logo or kind %}
-  <p class="muted">No payee matches{% if q %} “{{ q }}”{% endif %}{% if logo %} ({{ {'with': 'with a logo', 'without': 'missing a logo', 'none': 'marked as having no logo'}[logo] }}){% endif %}{% if kind %} ({{ {'person': 'people', 'company': 'companies', 'other': 'other', 'none': 'no type'}[kind] }}){% endif %}.</p>
+  <p class="muted">No payee matches{% if q %} “{{ q }}”{% endif %}{% if logo %} ({{ {'with': 'with a logo', 'without': 'missing a logo', 'none': 'marked as having no logo'}[logo] }}){% endif %}{% if kind %} ({{ {'person': 'people', 'company': 'companies', 'government': 'government', 'other': 'other', 'none': 'no type'}[kind] }}){% endif %}.</p>
 {% else %}
   <p class="muted">No payees yet. Name a group above and it appears here.</p>
 {% endif %}

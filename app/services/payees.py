@@ -794,9 +794,14 @@ def retarget_no_logo(
     )
 
 
-KIND_CHOICES = ("", "company", "person", "other")
+KIND_CHOICES = ("", "company", "person", "government", "other")
 # Kind -> the PayeeBook list holding its names; the order is the merge priority.
-_KIND_FIELDS = {"person": "people", "company": "companies", "other": "others"}
+_KIND_FIELDS = {
+    "person": "people",
+    "company": "companies",
+    "government": "governments",
+    "other": "others",
+}
 
 
 def is_person(book: PayeeBook, name: str) -> bool:
@@ -825,7 +830,7 @@ def set_kind(book: PayeeBook, name: str, kind: str) -> PayeeBook:
     Raises ``ValueError`` for a ``kind`` that is not in ``KIND_CHOICES``.
     """
     if kind not in KIND_CHOICES:
-        raise ValueError("Type must be none, company, person or other.")
+        raise ValueError("Type must be none, company, person, government or other.")
     same = name.casefold()
     lists = {
         field: [n for n in getattr(book, field) if n.casefold() != same]
@@ -840,7 +845,8 @@ def retarget_kind(book: PayeeBook, names: list[str], new: str) -> PayeeBook:
     """Return ``book`` after ``names`` were renamed or merged into ``new``.
 
     The type follows the payee: ``new`` keeps its own, else it takes one from
-    ``names`` (person before company before other). The old names lose theirs.
+    ``names`` (person, company, government, other, in that order). The old names
+    lose theirs.
     """
     kind = payee_kind(book, new)
     if not kind:

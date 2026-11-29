@@ -55,6 +55,7 @@ def read_payee_book(path: Path | None = None) -> PayeeBook:
         no_logo=list(data.get("no_logo", [])),
         people=list(data.get("people", [])),
         companies=list(data.get("companies", [])),
+        governments=list(data.get("governments", [])),
         others=list(data.get("others", [])),
     )
 
@@ -75,6 +76,7 @@ def write_payee_book(book: PayeeBook, path: Path | None = None) -> None:
             "no_logo": list(book.no_logo),
             "people": list(book.people),
             "companies": list(book.companies),
+            "governments": list(book.governments),
             "others": list(book.others),
             "rules": [
                 {"payee": rule.payee, "fields": dict(rule.fields)}
