@@ -1,6 +1,6 @@
 """Integration tests for the reports router."""
 
-from datetime import date
+from datetime import date, timedelta
 
 
 def _svg(html, label):
@@ -1724,11 +1724,21 @@ def test_month_report_has_section_index_matching_its_sections(client):
 
 def test_net_worth_fragment_shows_start_high_low_and_change(client):
     _create_account(client, starting_balance="1000.00")
+    # Relative to today: the 1M range opens 30 days back, on the income's day.
+    today = date.today()
     _create_transaction(
-        client, date="2026-11-01", type="income", category="Salary", amount="500"
+        client,
+        date=(today - timedelta(days=30)).isoformat(),
+        type="income",
+        category="Salary",
+        amount="500",
     )
     _create_transaction(
-        client, date="2026-11-05", type="expense", category="Rent", amount="800"
+        client,
+        date=(today - timedelta(days=26)).isoformat(),
+        type="expense",
+        category="Rent",
+        amount="800",
     )
 
     html = client.get("/reports/net-worth?range=1M&account_id=").text
@@ -1736,7 +1746,7 @@ def test_net_worth_fragment_shows_start_high_low_and_change(client):
     stats = html.split('class="nw-stats"')[1]
     assert "1,500.00" in stats  # high
     assert "700.00" in stats  # low and current
-    # The range opens on 1 Nov's closing balance (1,500), so it fell by 800.
+    # The range opens on the start day's closing balance (1,500), so it fell by 800.
     assert "−800.00" in stats
     assert "−53.33%" in stats
 
