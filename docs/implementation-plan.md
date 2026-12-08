@@ -186,7 +186,7 @@ unit-testable without touching disk. `routers/` stays thin — HTTP/HTMX glue on
   - **Post-Phase-2 UI refinements** (still within Phase 2 scope, done as follow-up polish before
     starting Phase 3):
     - Vendored **Pico.css 2.1.1** (classless) and a **JetBrains Mono** variable font — see
-      `CLAUDE.md`'s "UI conventions" section for the full styling/dialog convention writeup.
+      `.claude/rules/ui-conventions.md` for the full styling/dialog convention writeup.
     - Converted **every form to a native `<dialog>` modal** (Add/Edit account, Add income, Add
       expense, Record transfer) — no more inline-swap-below-the-button forms anywhere. Standard
       pattern: `HX-Trigger: close-dialog` response header closes the dialog on success, an
@@ -341,7 +341,7 @@ unit-testable without touching disk. `routers/` stays thin — HTTP/HTMX glue on
   subcategory now also updates every matching rule in `config/rules.toml`, so an existing
   auto-categorization rule keeps pointing at the new name instead of silently recreating the old
   one on the fly (via `services.transactions.ensure_category`) the next time it fires. This is a
-  deliberate, narrow exception to CLAUDE.md's established "renaming a category does not touch
+  deliberate, narrow exception to `.claude/rules/categories.md`'s established "renaming a category does not touch
   existing ledger rows, no automatic dedup/cleanup" stance (§4.2, Phase 2.5's own write-up above)
   — that invariant is specifically about the *ledger* (free-text copies, not a foreign key); rules
   are different; a rule left pointing at a stale name is a real, ongoing behavioral bug, not just
@@ -450,7 +450,7 @@ unit-testable without touching disk. `routers/` stays thin — HTTP/HTMX glue on
     cookie-setting route that returns a `Response` directly.
   - **Amount-column alignment across type-groups, fixed as a follow-on from this phase's live
     testing** (not in the original plan, but the same "account/transactions view" surface): each
-    type-group (Income/Expense/Transfer) renders its own `<table>` (see CLAUDE.md), and left at
+    type-group (Income/Expense/Transfer) renders its own `<table>` (see `.claude/rules/transactions-and-scope.md`), and left at
     the default `table-layout: auto` each one sized its columns independently from its own
     content — the Amount column landed at a different x-position per sub-table, and the
     type-group header's subtotal didn't line up with its own rows either. Fixed with
@@ -646,7 +646,7 @@ unit-testable without touching disk. `routers/` stays thin — HTTP/HTMX glue on
     a "Uncategorized" category (auto-created via the existing `ensure_category`, same mechanism
     manual entry already uses) when nothing matches or no rules exist yet — full rule
     CRUD/management is Phase 4; Phase 3 only needed to *apply* whatever's already in the file. A
-    bad regex raises loudly (`services.categorizer._compile`), per CLAUDE.md's invariant.
+    bad regex raises loudly (`services.categorizer._compile`), per the invariant in `.claude/rules/import-and-rules.md`.
   - **No server-side session state**: the uploaded file's bytes are threaded across the wizard's
     steps as a base64 hidden form field, matching the rest of the app's stateless-per-request
     design, rather than a server-side temp file — the whole page (`#import-wizard`) is swapped
@@ -707,7 +707,7 @@ unit-testable without touching disk. `routers/` stays thin — HTTP/HTMX glue on
     the real project's `data/import_history.toml` until caught and fixed.
 
 - [x] **Phase 4 — Rule engine (bulk reclassification)**: `/rules` CRUD UI (add/edit/delete,
-  addressed by list position — a rule has no natural unique key and CLAUDE.md's finalized
+  addressed by list position — a rule has no natural unique key and the finalized
   `config/rules.toml` schema wasn't extended with one), save-time regex compile-checking
   (`services.categorizer.compile_pattern`, reused by the existing apply-time check), and a
   preview-then-apply bulk reclassification run: `plan_reclassification` computes the full
